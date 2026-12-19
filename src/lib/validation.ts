@@ -40,6 +40,14 @@ export const carInputSchema = z.object({
 
 export type CarInput = z.infer<typeof carInputSchema>;
 
+/** Предел одной брони: дольше — это уже разговор с менеджером. */
+export const MAX_RENTAL_DAYS = 90;
+const MAX_RENTAL_MS = MAX_RENTAL_DAYS * 24 * 60 * 60 * 1000;
+
+/** Насколько вперёд пускаем бронировать. */
+export const MAX_AHEAD_DAYS = 365;
+const MAX_AHEAD_MS = MAX_AHEAD_DAYS * 24 * 60 * 60 * 1000;
+
 export const bookingInputSchema = z
   .object({
     carId: z.string().min(1, 'Не выбран автомобиль'),
@@ -61,6 +69,17 @@ export const bookingInputSchema = z
   })
   .refine((v) => v.startAt.getTime() > Date.now() - 60 * 60 * 1000, {
     message: 'Дата начала аренды не может быть в прошлом',
+    path: ['startAt'],
+  })
+  // Без верхней границы одна заявка занимала машину хоть на десять лет:
+  // проверка занятости честно считала бы её забронированной, и автопарк
+  // можно было закрыть целиком, отправив по заявке на каждую машину.
+  .refine((v) => v.endAt.getTime() - v.startAt.getTime() <= MAX_RENTAL_MS, {
+    message: `Срок аренды не больше ${MAX_RENTAL_DAYS} суток — для более долгой аренды свяжитесь с нами`,
+    path: ['endAt'],
+  })
+  .refine((v) => v.startAt.getTime() < Date.now() + MAX_AHEAD_MS, {
+    message: `Бронировать можно не дальше чем на ${MAX_AHEAD_DAYS} дней вперёд`,
     path: ['startAt'],
   });
 

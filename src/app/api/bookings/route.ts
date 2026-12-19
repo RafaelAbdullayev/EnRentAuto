@@ -6,8 +6,23 @@ import { calculatePrice } from '@/lib/pricing';
 import { logAction } from '@/lib/audit';
 import { phoneDigits } from '@/lib/contact';
 import { sendMail } from '@/lib/mail';
+import { clientKey, tooManyAttempts } from '@/lib/myBookings';
 
 export const runtime = 'nodejs';
+
+/**
+ * Сколько заявок принимаем с одного адреса за час.
+ *
+ * Без этого предела роут был открыт для трёх разных злоупотреблений сразу:
+ * заявки копились в базе; проверка занятости честно считала машины
+ * забронированными, и автопарк можно было закрыть целиком; а письмо о
+ * заявке уходило на любой указанный адрес, то есть нашей почтой можно было
+ * заваливать чужие ящики, портя репутацию отправителя.
+ *
+ * Пять штук с запасом покрывают живого человека, который бронирует
+ * несколько машин подряд.
+ */
+const MAX_BOOKINGS_PER_HOUR = 5;
 
 /**
  * POST /api/bookings — создание брони (публичный роут, регистрация не нужна).
@@ -15,12 +30,20 @@ export const runtime = 'nodejs';
  * Коды ответов:
  *  201 — бронь создана
  *  422 — ошибки валидации полей (fields)
+ *  429 — слишком много заявок с одного адреса
  *  409 — автомобиль занят на выбранные даты
  *  404 — автомобиль не найден
  *  500 — внутренняя ошибка
  */
 export async function POST(request: NextRequest) {
   try {
+    if (tooManyAttempts(clientKey(request, 'booking'), MAX_BOOKINGS_PER_HOUR, 60 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: 'Слишком много заявок подряд. Позвоните нам или попробуйте через час.' },
+        { status: 429 },
+      );
+    }
+
     const json = await request.json().catch(() => null);
     if (!json) {
       return NextResponse.json({ error: 'Некорректное тело запроса' }, { status: 400 });

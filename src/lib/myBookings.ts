@@ -62,9 +62,24 @@ export function tooManyAttempts(key: string, max: number, windowMs: number): boo
 
 /** Адрес обратившегося — за Nginx и Cloudflare реальный IP приходит в заголовке. */
 export function clientKey(request: Request, suffix: string): string {
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown';
-  return `${suffix}:${ip}`;
+  return `${suffix}:${clientIp(request)}`;
+}
+
+/**
+ * Адрес посетителя за Nginx.
+ *
+ * Берём ПОСЛЕДНЕЕ значение X-Forwarded-For, а не первое. Nginx настроен
+ * с `proxy_add_x_forwarded_for`: он дописывает увиденный им адрес в конец
+ * того, что пришло от клиента. Значит первое значение задаёт сам клиент —
+ * и, читая его, мы позволяли обойти любое ограничение частоты, меняя
+ * заголовок на каждый запрос. Последнее значение проставил Nginx, подделать
+ * его из браузера нельзя.
+ */
+export function clientIp(request: Request): string {
+  const chain = request.headers.get('x-forwarded-for');
+  if (chain) {
+    const parts = chain.split(',').map((p) => p.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown';
 }
