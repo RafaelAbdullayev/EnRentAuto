@@ -48,12 +48,17 @@ log "база: $(du -h "$STAGE/database.sql.gz" | cut -f1)"
 
 # ── 2. История git одним файлом ──────────────────────────────────────────
 # Бандл восстанавливается как обычный репозиторий: git clone bundle.
+mkdir -p "$STAGE/server"
 if git -C "$APP_DIR" rev-parse --git-dir >/dev/null 2>&1; then
   log "упаковываю историю git…"
   git -C "$APP_DIR" bundle create "$STAGE/repo.bundle" --all >/dev/null 2>&1 \
     || log "ВНИМАНИЕ: историю git сохранить не удалось"
   git -C "$APP_DIR" rev-parse HEAD > "$STAGE/HEAD.txt" 2>/dev/null
   git -C "$APP_DIR" log -1 --pretty='%H %ad %s' >> "$STAGE/HEAD.txt" 2>/dev/null
+  # Адрес репозитория и ветка: без них восстановленный проект не сможет
+  # принимать обновления через git pull, а в самом бандле их нет.
+  git -C "$APP_DIR" remote get-url origin > "$STAGE/server/git-remote.txt" 2>/dev/null
+  git -C "$APP_DIR" rev-parse --abbrev-ref HEAD >> "$STAGE/server/git-remote.txt" 2>/dev/null
 fi
 
 # ── 3. Рабочие файлы ─────────────────────────────────────────────────────
@@ -76,7 +81,6 @@ else
 fi
 
 # ── 5. Настройки сервера ─────────────────────────────────────────────────
-mkdir -p "$STAGE/server"
 cp "$APP_DIR/.env" "$STAGE/server/env.txt" 2>/dev/null \
   || log "ВНИМАНИЕ: .env не найден — восстановить без него не выйдет"
 cp /etc/systemd/system/enrentauto.service "$STAGE/server/" 2>/dev/null

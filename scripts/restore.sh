@@ -85,6 +85,31 @@ fi
 cp "$SRC/server/env.txt" "$APP_DIR/.env"
 chmod 600 "$APP_DIR/.env"
 
+# ── История git: без неё на сервере не сделать git pull ─────────────────
+# В code.tar.gz каталог .git намеренно не входит (история лежит отдельным
+# бандлом, так копия меньше). Но распакованный проект без .git — это тупик:
+# обновить его потом можно только новой полной выкладкой. Поэтому историю
+# возвращаем на место и восстанавливаем адрес репозитория.
+if [ -f "$SRC/repo.bundle" ] && [ ! -d "$APP_DIR/.git" ]; then
+  GITTMP="$WORK/repo"
+  if git clone -q "$SRC/repo.bundle" "$GITTMP" 2>/dev/null; then
+    mv "$GITTMP/.git" "$APP_DIR/.git"
+    git -C "$APP_DIR" remote remove origin >/dev/null 2>&1 || true
+
+    REMOTE=$(sed -n '1p' "$SRC/server/git-remote.txt" 2>/dev/null)
+    BRANCH=$(sed -n '2p' "$SRC/server/git-remote.txt" 2>/dev/null)
+    if [ -n "$REMOTE" ]; then
+      git -C "$APP_DIR" remote add origin "$REMOTE"
+      [ -n "$BRANCH" ] && git -C "$APP_DIR" branch --set-upstream-to="origin/$BRANCH" 2>/dev/null
+      say "история git на месте, обновления: git pull origin ${BRANCH:-<ветка>}"
+    else
+      say "история git на месте; адрес репозитория добавьте сами: git remote add origin <url>"
+    fi
+  else
+    say "ВНИМАНИЕ: историю git восстановить не удалось — git pull работать не будет"
+  fi
+fi
+
 step "4/8 Создаю базу данных"
 DB_URL=$(grep -m1 '^DATABASE_URL=' "$APP_DIR/.env" | cut -d= -f2- | tr -d "\"'")
 [ -n "$DB_URL" ] || fail "в .env нет DATABASE_URL"
