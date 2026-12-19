@@ -52,7 +52,12 @@ if ! command -v node >/dev/null || [ "$(node -v | sed 's/v\([0-9]*\).*/\1/')" -l
   curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash - >/dev/null 2>&1
   apt-get install -y -qq nodejs >/dev/null || fail "не удалось поставить Node.js"
 fi
-apt-get install -y -qq postgresql nginx certbot python3-certbot-nginx >/dev/null \
+# certbot ставим, только если его ещё нет: на сервере, где он уже стоит через
+# snap, пакет из apt добавил бы второй механизм продления на те же сертификаты.
+PKGS="postgresql nginx"
+command -v certbot >/dev/null || PKGS="$PKGS certbot python3-certbot-nginx"
+# shellcheck disable=SC2086
+apt-get install -y -qq $PKGS >/dev/null \
   || fail "не удалось поставить PostgreSQL или Nginx"
 systemctl enable --now postgresql >/dev/null 2>&1
 say "Node $(node -v), $(psql --version | head -1)"
