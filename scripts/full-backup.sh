@@ -112,8 +112,8 @@ cat > "$STAGE/RESTORE-ВОССТАНОВЛЕНИЕ.txt" <<'GUIDE'
    # или из истории git:  git clone repo.bundle /opt/enrentauto
 
 3. Вернуть загруженные файлы:
-   mkdir -p /var/lib
-   tar xzf uploads.tar.gz -C /var/lib/
+   mkdir -p /var/lib/enrentauto
+   tar xzf uploads.tar.gz -C /var/lib/enrentauto/
    chown -R www-data:www-data /var/lib/enrentauto
 
 4. Создать базу и залить выгрузку:

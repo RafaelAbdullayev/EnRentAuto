@@ -68,10 +68,16 @@ tar xzf "$SRC/code.tar.gz" -C /opt || fail "не удалось распаков
 [ -d "$APP_DIR" ] || fail "после распаковки нет $APP_DIR"
 
 if [ -f "$SRC/uploads.tar.gz" ]; then
-  mkdir -p "$UPLOADS_PARENT"
-  tar xzf "$SRC/uploads.tar.gz" -C "$UPLOADS_PARENT" || fail "не удалось распаковать загрузки"
+  # Внутри архива верхний каталог называется «uploads», а не
+  # «enrentauto/uploads», поэтому распаковываем ВНУТРЬ каталога проекта.
+  # Распаковка на уровень выше клала фотографии в /var/lib/uploads.
+  mkdir -p "$UPLOADS_PARENT/enrentauto"
+  tar xzf "$SRC/uploads.tar.gz" -C "$UPLOADS_PARENT/enrentauto" \
+    || fail "не удалось распаковать загрузки"
   chown -R www-data:www-data "$UPLOADS_PARENT/enrentauto"
-  say "фотографии и музыка: $(du -sh "$UPLOADS_PARENT/enrentauto" | cut -f1)"
+  FILES=$(find "$UPLOADS_PARENT/enrentauto/uploads" -type f 2>/dev/null | wc -l)
+  [ "$FILES" -gt 0 ] || fail "фотографии не распаковались — проверьте uploads.tar.gz"
+  say "фотографий и роликов: $FILES ($(du -sh "$UPLOADS_PARENT/enrentauto" | cut -f1))"
 else
   say "ВНИМАНИЕ: в архиве нет загруженных файлов"
 fi
