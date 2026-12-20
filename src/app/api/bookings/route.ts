@@ -6,6 +6,7 @@ import { calculatePrice } from '@/lib/pricing';
 import { logAction } from '@/lib/audit';
 import { phoneDigits } from '@/lib/contact';
 import { NOTIFY_EMAIL, sendMail } from '@/lib/mail';
+import { sendTelegram, tgEscape } from '@/lib/telegram';
 import { clientKey, tooManyAttempts } from '@/lib/myBookings';
 
 export const runtime = 'nodejs';
@@ -132,7 +133,25 @@ export async function POST(request: NextRequest) {
       ].join('\n'),
     });
 
-    // Уведомление владельцу. Паспортные данные в письмо не кладём:
+    // Мгновенное уведомление в Telegram. Паспорт не отправляем: мессенджер —
+    // не место для документов, они видны только в админке.
+    void sendTelegram(
+      [
+        `🔔 <b>Новая заявка ${tgEscape(booking.code)}</b>`,
+        `🚗 ${tgEscape(`${car.brand} ${car.model}`)}`,
+        `👤 ${tgEscape(input.customerName)}`,
+        `📞 ${tgEscape(input.phone)}`,
+        `📅 ${tgEscape(input.startAt.toLocaleString('ru-RU'))} — ${tgEscape(input.endAt.toLocaleString('ru-RU'))} (${price.days} сут.)`,
+        `💰 ${price.total} ₼`,
+        input.comment ? `💬 ${tgEscape(input.comment)}` : '',
+        '',
+        'https://enrentauto.az/admin/bookings',
+      ]
+        .filter((line, i, all) => line !== '' || all[i - 1] !== '')
+        .join('\n'),
+    );
+
+    // Уведомление владельцу на почту. Паспортные данные в письмо не кладём:
     // почта не место для документов — они видны только в админке.
     if (NOTIFY_EMAIL) {
       void sendMail({

@@ -1411,3 +1411,7 @@ tar czf /var/backups/uploads-$(date +%F).tar.gz -C /var/www/enrentauto data/uplo
 Письма отправляет `src/lib/mail.ts` (nodemailer): подтверждение брони клиенту, код входа в «Мои брони» и — если задан `BOOKING_NOTIFY_EMAIL` — уведомление владельцу о каждой новой заявке (без паспортных данных). Таймауты 10–15 с: зависший почтовый сервер не держит запросы.
 
 Настройки в `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `BOOKING_NOTIFY_EMAIL`). Проверка: `node scripts/test-mail.mjs адрес@почта`. Пароль в чат и в git не отправлять.
+
+## Уведомления в Telegram
+
+О каждой новой заявке бот пишет владельцу: код, машина, клиент, телефон, даты, сумма, комментарий и ссылка на админку (без паспортных данных, текст клиента экранируется). Код — `src/lib/telegram.ts`, переменные `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (при необходимости `TELEGRAM_API_URL` — свой прокси). Настройка и тест: `node scripts/telegram-setup.mjs`. Токен в чат и в git не отправлять.
