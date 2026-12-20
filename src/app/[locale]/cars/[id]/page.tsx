@@ -11,6 +11,8 @@ import { BookingForm } from '@/components/BookingForm';
 import { BLOCKING_STATUSES } from '@/lib/constants';
 import { formatMoney, formatMoneyMinor, formatDate, toDateTimeLocal } from '@/lib/format';
 import { effectivePricePerDay } from '@/lib/pricing';
+import { JsonLd } from '@/components/JsonLd';
+import { SITE_URL, localePath, pageAlternates } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,15 +22,43 @@ type SearchParams = Promise<{ from?: string; to?: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id, locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  const car = await prisma.car.findUnique({
-    where: { id },
-    select: { brand: true, model: true, year: true },
+  const car = await prisma.car.findFirst({
+    where: { id, isArchived: false },
+    select: {
+      brand: true,
+      model: true,
+      year: true,
+      description: true,
+      pricePerDay: true,
+      discount: true,
+      images: { orderBy: { position: 'asc' }, take: 1, select: { url: true } },
+      translations: { where: { locale }, take: 1, select: { description: true } },
+    },
   });
   if (!car) {
     const e = await getTranslations({ locale, namespace: 'car' });
-    return { title: e('notFound') };
+    return { title: e('notFound'), robots: { index: false, follow: false } };
   }
-  return { title: t('carTitle', { brand: car.brand, model: car.model, year: car.year }) };
+  const title = t('carTitle', { brand: car.brand, model: car.model, year: car.year });
+  // Описание на языке страницы; нет перевода — русское; нет и его — общее.
+  const raw = (car.translations[0]?.description || car.description || '').replace(/\s+/g, ' ').trim();
+  const description = raw ? (raw.length > 160 ? `${raw.slice(0, 157)}…` : raw) : t('description');
+  // Видео в превью соцсетей не показываем — только фото.
+  const cover = car.images[0]?.url;
+  const image = cover && !/\.(mp4|webm|mov)$/i.test(cover) ? cover : undefined;
+  return {
+    title,
+    description,
+    alternates: pageAlternates(locale, `/cars/${id}`),
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: localePath(locale, `/cars/${id}`),
+      ...(image ? { images: [{ url: image, alt: `${car.brand} ${car.model}` }] } : {}),
+    },
+    twitter: { card: image ? 'summary_large_image' : 'summary', title, description },
+  };
 }
 
 export default async function CarPage({
@@ -101,9 +131,50 @@ export default async function CarPage({
     ...(car.deposit ? [{ label: t('deposit'), value: formatMoney(car.deposit, locale) }] : []),
   ];
 
+  const pageUrl = `${SITE_URL}${localePath(locale, `/cars/${car.id}`)}`;
+
   return (
     <>
       <SiteHeader />
+      {/* Карточка товара для поисковиков: цена и наличие видны прямо в выдаче. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: `${car.brand} ${car.model} ${car.year}`,
+          brand: { '@type': 'Brand', name: car.brand },
+          model: car.model,
+          description: text.description || undefined,
+          image: car.images
+            .filter((i) => !/\.(mp4|webm|mov)$/i.test(i.url))
+            .slice(0, 6)
+            .map((i) => `${SITE_URL}${i.url}`),
+          url: pageUrl,
+          offers: {
+            '@type': 'Offer',
+            url: pageUrl,
+            priceCurrency: 'AZN',
+            price: price,
+            availability:
+              car.status === 'AVAILABLE'
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            seller: { '@id': `${SITE_URL}/#business` },
+          },
+        }}
+      />
+      {/* Цепочка «Главная → Автопарк → авто» вместо длинного адреса в выдаче. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: nav('home'), item: `${SITE_URL}${localePath(locale)}` },
+            { '@type': 'ListItem', position: 2, name: nav('fleet'), item: `${SITE_URL}${localePath(locale, '/cars')}` },
+            { '@type': 'ListItem', position: 3, name: `${car.brand} ${car.model}`, item: pageUrl },
+          ],
+        }}
+      />
 
       <main className="pt-32 pb-20 sm:pt-36">
         <div className="container-page">

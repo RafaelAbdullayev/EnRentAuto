@@ -1,3 +1,4 @@
+import { pageAlternates } from '@/lib/seo';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cookies } from 'next/headers';
@@ -28,7 +29,7 @@ type Params = Promise<{ locale: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'about' });
-  return { title: t('metaTitle') };
+  return { title: t('metaTitle'), alternates: pageAlternates(locale, '/about') };
 }
 
 /** Версии берём из package.json, чтобы страница не расходилась с реальностью. */

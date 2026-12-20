@@ -12,7 +12,7 @@ type Params = Promise<{ locale: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('loginTitle') };
+  return { title: t('loginTitle'), robots: { index: false, follow: false } };
 }
 
 export default async function LoginPage({

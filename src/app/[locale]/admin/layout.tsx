@@ -6,7 +6,10 @@ import { prisma } from '@/lib/prisma';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { ONLINE_WINDOW_MS } from '@/lib/constants';
 
-export const metadata: Metadata = { title: { default: 'Админ-панель', template: '%s · Админка' } };
+export const metadata: Metadata = {
+  title: { default: 'Админ-панель', template: '%s · Админка' },
+  robots: { index: false, follow: false },
+};
 export const dynamic = 'force-dynamic';
 
 /**

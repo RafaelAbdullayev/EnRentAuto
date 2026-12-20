@@ -1,3 +1,4 @@
+import { pageAlternates } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { prisma } from '@/lib/prisma';
@@ -16,7 +17,7 @@ type SearchParams = Promise<{ from?: string; to?: string; q?: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('fleetTitle') };
+  return { title: t('fleetTitle'), description: t('description'), alternates: pageAlternates(locale, '/cars') };
 }
 
 export default async function CarsPage({

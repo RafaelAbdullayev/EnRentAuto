@@ -7,6 +7,8 @@ import { PresenceTracker } from '@/components/PresenceTracker';
 import { BackgroundMusicMount } from '@/components/BackgroundMusicMount';
 import { routing, isRtl } from '@/i18n/routing';
 import { getLogoScale } from '@/lib/settings';
+import { JsonLd } from '@/components/JsonLd';
+import { OG_LOCALE, SITE_URL, localePath, pageAlternates } from '@/lib/seo';
 
 /** Пререндерим все языки статически. */
 export function generateStaticParams() {
@@ -22,15 +24,21 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: 'meta' });
 
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: t('title'), template: '%s · EnRentAuto' },
     description: t('description'),
-    openGraph: { title: t('title'), description: t('description'), type: 'website' },
-    // Альтернативные языковые версии — для поисковых систем.
-    alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map((l) => [l, l === routing.defaultLocale ? '/' : `/${l}`]),
-      ),
+    applicationName: 'EnRentAuto',
+    alternates: pageAlternates(locale),
+    openGraph: {
+      title: t('title'),
+      description: t('description'),
+      type: 'website',
+      siteName: 'EnRentAuto',
+      locale: OG_LOCALE[locale] ?? 'ru_RU',
+      url: localePath(locale),
     },
+    twitter: { card: 'summary_large_image', title: t('title'), description: t('description') },
+    robots: { index: true, follow: true, googleBot: { 'max-image-preview': 'large', 'max-snippet': -1 } },
   };
 }
 
@@ -59,6 +67,8 @@ export default async function LocaleLayout({
   // Размер логотипа из админки. Значение кэшируется, поэтому страницы
   // остаются статическими; кэш сбрасывается при сохранении нового размера.
   const logoScale = await getLogoScale();
+  const f = await getTranslations({ locale, namespace: 'footer' });
+  const m = await getTranslations({ locale, namespace: 'meta' });
 
   return (
     <html
@@ -78,6 +88,31 @@ export default async function LocaleLayout({
             умирал вместе со страницей, и мелодия начиналась заново.
           */}
           <BackgroundMusicMount />
+          {/* Карточка компании для поисковиков: имя, адрес, телефон, график. */}
+          <JsonLd
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'AutoRental',
+              '@id': `${SITE_URL}/#business`,
+              name: 'EnRentAuto',
+              description: m('description'),
+              url: `${SITE_URL}${localePath(locale)}`,
+              telephone: f('phone'),
+              email: f('email'),
+              image: `${SITE_URL}/icon`,
+              priceRange: '₼₼',
+              currenciesAccepted: 'AZN',
+              openingHours: 'Mo-Su 00:00-23:59',
+              address: {
+                '@type': 'PostalAddress',
+                streetAddress: f('address'),
+                addressLocality: 'Baku',
+                addressCountry: 'AZ',
+              },
+              hasMap: f('mapUrl'),
+              areaServed: { '@type': 'City', name: 'Baku' },
+            }}
+          />
         </NextIntlClientProvider>
       </body>
     </html>
