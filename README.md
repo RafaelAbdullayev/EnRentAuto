@@ -1397,3 +1397,11 @@ tar czf /var/backups/uploads-$(date +%F).tar.gz -C /var/www/enrentauto data/uplo
 - Закрыты от индексации: админка, вход, «Мои брони», страница успеха брони.
 - Адрес сайта — `NEXT_PUBLIC_SITE_URL` (по умолчанию `https://enrentauto.az`).
 - После выкладки: добавить сайт в Google Search Console и Яндекс.Вебмастер и отправить `https://enrentauto.az/sitemap.xml`.
+
+## Ежедневная резервная копия
+
+`bash scripts/daily-backup.sh --install` — один раз; дальше копия делается каждую ночь в 04:17 (cron, `/etc/cron.d/enrentauto-backup`).
+
+- В копию попадают база и фото (код — в git, `.env` не копируется). Папка `/var/backups/enrentauto`, доступ только root; журнал — `backup.log`.
+- Не мешает сайту: самый низкий приоритет CPU и диска; не запускается, если свободно меньше 1500 МБ; хранит 7 копий базы и 3 снимка фото (фото — жёсткие ссылки, повторно места не занимают).
+- Полный архив «забрать к себе» по-прежнему делает `scripts/full-backup.sh`.
