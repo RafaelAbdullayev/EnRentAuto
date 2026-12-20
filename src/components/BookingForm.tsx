@@ -76,6 +76,7 @@ export function BookingForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           carId,
+          locale,
           ...form,
           startAt: new Date(start).toISOString(),
           endAt: new Date(end).toISOString(),

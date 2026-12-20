@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { formatDateTime, formatMoney } from '@/lib/format';
+import { TELEGRAM_BOT_USERNAME } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,6 +74,28 @@ export default async function BookingSuccessPage({
               </dl>
             ) : (
               <p className="mt-6 text-sm text-zinc-500">{t('note')}</p>
+            )}
+
+            {/* Статус заказа в Telegram: клиент сам нажимает Start у бота. */}
+            {booking && TELEGRAM_BOT_USERNAME && (
+              <div className="mt-6 rounded-2xl border border-ink-700 bg-ink-900/60 p-5 text-start">
+                <h2 className="text-sm font-semibold text-white">{t('tgTitle')}</h2>
+                {booking.telegramChatId ? (
+                  <p className="mt-2 text-sm text-signal-active">✓ {t('tgLinked')}</p>
+                ) : (
+                  <>
+                    <p className="mt-2 text-sm text-zinc-400">{t('tgText')}</p>
+                    <a
+                      href={`https://t.me/${TELEGRAM_BOT_USERNAME}?start=${encodeURIComponent(booking.code)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost mt-4 inline-flex"
+                    >
+                      {t('tgButton')}
+                    </a>
+                  </>
+                )}
+              </div>
             )}
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

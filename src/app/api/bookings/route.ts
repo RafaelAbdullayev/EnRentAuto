@@ -7,6 +7,7 @@ import { logAction } from '@/lib/audit';
 import { phoneDigits } from '@/lib/contact';
 import { NOTIFY_EMAIL, sendMail } from '@/lib/mail';
 import { sendTelegram, tgEscape } from '@/lib/telegram';
+import { fmtBaku, safeLocale } from '@/lib/bookingNotify';
 import { clientKey, tooManyAttempts } from '@/lib/myBookings';
 
 export const runtime = 'nodejs';
@@ -110,6 +111,8 @@ export async function POST(request: NextRequest) {
         discount: car.discount,
         totalPrice: price.total,
         status: 'NEW',
+        // Язык страницы — на нём клиенту придут уведомления.
+        locale: safeLocale(input.locale),
       },
       select: { id: true, code: true, totalPrice: true, days: true, status: true },
     });
@@ -124,7 +127,7 @@ export async function POST(request: NextRequest) {
         '',
         `Ваша заявка принята. Номер заказа: ${booking.code}`,
         `Автомобиль: ${car.brand} ${car.model}`,
-        `Период: ${input.startAt.toLocaleString('ru-RU')} — ${input.endAt.toLocaleString('ru-RU')}`,
+        `Период: ${fmtBaku(input.startAt)} — ${fmtBaku(input.endAt)}`,
         `Суток: ${price.days}`,
         `Сумма: ${price.total}`,
         '',
@@ -141,7 +144,7 @@ export async function POST(request: NextRequest) {
         `🚗 ${tgEscape(`${car.brand} ${car.model}`)}`,
         `👤 ${tgEscape(input.customerName)}`,
         `📞 ${tgEscape(input.phone)}`,
-        `📅 ${tgEscape(input.startAt.toLocaleString('ru-RU'))} — ${tgEscape(input.endAt.toLocaleString('ru-RU'))} (${price.days} сут.)`,
+        `📅 ${tgEscape(fmtBaku(input.startAt))} — ${tgEscape(fmtBaku(input.endAt))} (${price.days} сут.)`,
         `💰 ${price.total} ₼`,
         input.comment ? `💬 ${tgEscape(input.comment)}` : '',
         '',
@@ -161,7 +164,7 @@ export async function POST(request: NextRequest) {
           `Новая заявка ${booking.code}`,
           `Клиент: ${input.customerName}, ${input.phone}`,
           `Автомобиль: ${car.brand} ${car.model}`,
-          `Период: ${input.startAt.toLocaleString('ru-RU')} — ${input.endAt.toLocaleString('ru-RU')} (${price.days} сут.)`,
+          `Период: ${fmtBaku(input.startAt)} — ${fmtBaku(input.endAt)} (${price.days} сут.)`,
           `Сумма: ${price.total}`,
           input.comment ? `Комментарий: ${input.comment}` : '',
           '',

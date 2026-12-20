@@ -130,7 +130,11 @@
     "total": "Toplam",
     "note": "E-postadaki sipariş numarasını saklayın — aracı teslim alırken gerekecek.",
     "toCatalog": "Kataloğa",
-    "toHome": "Ana sayfaya"
+    "toHome": "Ana sayfaya",
+    "tgTitle": "Sipariş durumu Telegram'da",
+    "tgText": "Sipariş onaylandığında, araç teslim edildiğinde veya durum değiştiğinde bot size yazacak.",
+    "tgButton": "Durumu Telegram'dan al",
+    "tgLinked": "Telegram bağlandı — bildirim alacaksınız."
   },
   "login": {
     "title": "Yönetim paneli",

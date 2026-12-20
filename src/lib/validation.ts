@@ -52,6 +52,8 @@ export const bookingInputSchema = z
   .object({
     carId: z.string().min(1, 'Не выбран автомобиль'),
     customerName: z.string().trim().min(3, 'Укажите ФИО полностью').max(120),
+    /** Язык страницы, с которой оформили заказ (для уведомлений). */
+    locale: z.string().trim().max(5).optional(),
     phone: z.string().trim().regex(phoneRegex, 'Некорректный телефон'),
     email: z.string().trim().email('Некорректный e-mail').max(120),
     documentInfo: z

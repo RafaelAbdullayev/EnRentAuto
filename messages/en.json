@@ -130,7 +130,11 @@
     "total": "Total",
     "note": "Keep the order number from the email — you'll need it when collecting the car.",
     "toCatalog": "To the catalogue",
-    "toHome": "To the home page"
+    "toHome": "To the home page",
+    "tgTitle": "Order status in Telegram",
+    "tgText": "The bot will message you when your order is confirmed, the car is handed over or the status changes.",
+    "tgButton": "Get status in Telegram",
+    "tgLinked": "Telegram is connected — you will get notifications."
   },
   "login": {
     "title": "Dashboard",

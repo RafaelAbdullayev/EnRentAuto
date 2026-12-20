@@ -6,6 +6,7 @@ import { checkCarAvailability } from '@/lib/availability';
 import { BLOCKING_STATUSES } from '@/lib/constants';
 import { rentalDays } from '@/lib/pricing';
 import { logAction } from '@/lib/audit';
+import { notifyBookingAction } from '@/lib/bookingNotify';
 import type { BookingStatus } from '@prisma/client';
 
 export const runtime = 'nodejs';
@@ -109,6 +110,12 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
         meta: { code: booking.code, amount: booking.finalPrice ?? booking.totalPrice },
       });
 
+      void notifyBookingAction(
+        action,
+        { ...updated, car: updated.car },
+        session.user.name || session.user.email || 'admin',
+      );
+
       return NextResponse.json({ ok: true, booking: updated, summary: { isTest } });
     }
 
@@ -206,6 +213,14 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
       entityId: id,
       meta: { code: booking.code, ...summary },
     });
+
+    const overdue = typeof summary.overdueDays === 'number' && summary.overdueDays > 0;
+    void notifyBookingAction(
+      action,
+      { ...updated, car: updated.car },
+      session.user.name || session.user.email || 'admin',
+      overdue ? `Переработка: ${summary.overdueDays} сут.` : undefined,
+    );
 
     return NextResponse.json({ ok: true, booking: updated, summary });
   } catch (error) {

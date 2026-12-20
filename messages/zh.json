@@ -130,7 +130,11 @@
     "total": "合计",
     "note": "请保存邮件中的订单号，取车时需要出示。",
     "toCatalog": "前往车型目录",
-    "toHome": "返回首页"
+    "toHome": "返回首页",
+    "tgTitle": "在 Telegram 查看订单状态",
+    "tgText": "订单确认、交车或状态变化时，机器人会通知您。",
+    "tgButton": "在 Telegram 接收状态",
+    "tgLinked": "Telegram 已连接——您将收到通知。"
   },
   "login": {
     "title": "管理后台",

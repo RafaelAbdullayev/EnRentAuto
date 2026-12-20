@@ -130,7 +130,11 @@
     "total": "Cəmi",
     "note": "Məktubdakı sifariş nömrəsini saxlayın — avtomobili alarkən lazım olacaq.",
     "toCatalog": "Kataloqa",
-    "toHome": "Ana səhifəyə"
+    "toHome": "Ana səhifəyə",
+    "tgTitle": "Sifariş statusu Telegram-da",
+    "tgText": "Sifariş təsdiqləndikdə, avtomobil təhvil verildikdə və ya status dəyişdikdə bot sizə yazacaq.",
+    "tgButton": "Statusu Telegram-da al",
+    "tgLinked": "Telegram qoşuldu — bildirişlər alacaqsınız."
   },
   "login": {
     "title": "İdarəetmə paneli",

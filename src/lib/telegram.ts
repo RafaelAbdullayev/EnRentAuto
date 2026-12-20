@@ -10,6 +10,9 @@ const CHAT_ID = process.env.TELEGRAM_CHAT_ID?.trim();
 // Адрес API можно заменить (прокси), если Telegram с сервера не открывается.
 const API = (process.env.TELEGRAM_API_URL?.trim() || 'https://api.telegram.org').replace(/\/$/, '');
 
+/** Логин бота без @ — для ссылки «Получать статус в Telegram» на сайте. */
+export const TELEGRAM_BOT_USERNAME = process.env.TELEGRAM_BOT_USERNAME?.trim().replace(/^@/, '') || '';
+
 export function isTelegramConfigured(): boolean {
   return Boolean(TOKEN && CHAT_ID);
 }
@@ -19,14 +22,15 @@ export function tgEscape(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-export async function sendTelegram(html: string): Promise<boolean> {
-  if (!TOKEN || !CHAT_ID) return false;
+/** chatId не указан — пишем владельцу. */
+export async function sendTelegram(html: string, chatId: string | undefined = CHAT_ID): Promise<boolean> {
+  if (!TOKEN || !chatId) return false;
   try {
     const response = await fetch(`${API}/bot${TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        chat_id: CHAT_ID,
+        chat_id: chatId,
         text: html.slice(0, 3500),
         parse_mode: 'HTML',
         disable_web_page_preview: true,
