@@ -5,7 +5,7 @@ import { checkCarAvailability, generateBookingCode } from '@/lib/availability';
 import { calculatePrice } from '@/lib/pricing';
 import { logAction } from '@/lib/audit';
 import { phoneDigits } from '@/lib/contact';
-import { sendMail } from '@/lib/mail';
+import { NOTIFY_EMAIL, sendMail } from '@/lib/mail';
 import { clientKey, tooManyAttempts } from '@/lib/myBookings';
 
 export const runtime = 'nodejs';
@@ -131,6 +131,27 @@ export async function POST(request: NextRequest) {
         'Менеджер свяжется с вами для подтверждения.',
       ].join('\n'),
     });
+
+    // Уведомление владельцу. Паспортные данные в письмо не кладём:
+    // почта не место для документов — они видны только в админке.
+    if (NOTIFY_EMAIL) {
+      void sendMail({
+        to: NOTIFY_EMAIL,
+        subject: `Новая заявка ${booking.code} — ${car.brand} ${car.model}`,
+        text: [
+          `Новая заявка ${booking.code}`,
+          `Клиент: ${input.customerName}, ${input.phone}`,
+          `Автомобиль: ${car.brand} ${car.model}`,
+          `Период: ${input.startAt.toLocaleString('ru-RU')} — ${input.endAt.toLocaleString('ru-RU')} (${price.days} сут.)`,
+          `Сумма: ${price.total}`,
+          input.comment ? `Комментарий: ${input.comment}` : '',
+          '',
+          'Открыть в админке: https://enrentauto.az/admin/bookings',
+        ]
+          .filter((line, i, all) => line !== '' || all[i - 1] !== '')
+          .join('\n'),
+      });
+    }
 
     await logAction({
       action: 'BOOKING_CREATE',

@@ -13,6 +13,9 @@ const USER = process.env.SMTP_USER?.trim();
 const PASS = process.env.SMTP_PASSWORD;
 const FROM = process.env.SMTP_FROM?.trim() || (USER ? `EnRentAuto <${USER}>` : '');
 
+/** Куда слать уведомления о новых заявках (владельцу). Необязательно. */
+export const NOTIFY_EMAIL = process.env.BOOKING_NOTIFY_EMAIL?.trim() || '';
+
 export function isMailConfigured(): boolean {
   return Boolean(HOST && FROM);
 }
@@ -29,6 +32,10 @@ function getTransporter(): Transporter | null {
     // 465 — сразу TLS, 587 — STARTTLS.
     secure: PORT === 465,
     auth: USER ? { user: USER, pass: PASS } : undefined,
+    // Почтовый сервер завис — не держим запрос клиента минутами.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
   return transporter;
 }
