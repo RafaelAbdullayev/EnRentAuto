@@ -41,26 +41,18 @@ const SIZES = {
 } as const;
 
 /**
- * Ёлочные шарики на верхней кромке логотипа: [позиция %, размер от высоты
- * знака, цвет, пауза анимации]. Висят на нитках, качаются в покое и сильнее
- * от касания.
+ * Ёлочные шарики на надписи «EnRentAuto»: [позиция %, размер в em от
+ * размера текста, цвет, пауза анимации]. Висят на нитках над буквами,
+ * качаются в покое и размашисто от касания.
  */
 const BAUBLES: { x: number; size: number; color: string; light: string; delay: number }[] = [
-  { x: 7, size: 0.26, color: '#c4161c', light: '#ff6b6b', delay: 0 },
-  { x: 21, size: 0.18, color: '#b8902f', light: '#ffe28a', delay: -1.3 },
-  { x: 79, size: 0.19, color: '#1f6fc4', light: '#7cc4ff', delay: -2.1 },
-  { x: 93, size: 0.27, color: '#c4161c', light: '#ff6b6b', delay: -0.7 },
+  { x: 6, size: 0.62, color: '#c4161c', light: '#ff6b6b', delay: 0 },
+  { x: 36, size: 0.46, color: '#b8902f', light: '#ffe28a', delay: -1.3 },
+  { x: 66, size: 0.5, color: '#1f6fc4', light: '#7cc4ff', delay: -2.1 },
+  { x: 95, size: 0.64, color: '#c4161c', light: '#ff6b6b', delay: -0.7 },
 ];
 
-function Bauble({
-  b,
-  index,
-  swing,
-}: {
-  b: (typeof BAUBLES)[number];
-  index: number;
-  swing: boolean;
-}) {
+function Bauble({ b, index, swing }: { b: (typeof BAUBLES)[number]; index: number; swing: boolean }) {
   const gid = `bb${index}`;
   return (
     <span
@@ -68,8 +60,8 @@ function Bauble({
       className={cn('ny-bauble', swing && 'ny-bauble-swing')}
       style={
         {
-          left: `${b.x}%`,
-          width: `calc(var(--logo-h) * var(--logo-scale, 1) * ${b.size})`,
+          left: `calc(${b.x}% - ${b.size / 2}em)`,
+          width: `${b.size}em`,
           '--bd': `${b.delay}s`,
         } as React.CSSProperties
       }
@@ -88,6 +80,26 @@ function Bauble({
         <ellipse cx="7.6" cy="24" rx="2.4" ry="4" transform="rotate(25 7.6 24)" fill="#fff" opacity="0.55" />
         <circle cx="16.5" cy="36" r="1.1" fill="#fff" opacity="0.35" />
       </svg>
+    </span>
+  );
+}
+
+/** Надпись с шариками: на наведение или касание шарики раскачиваются. */
+function WordWithBaubles({ children, className }: { children: React.ReactNode; className?: string }) {
+  const [swing, setSwing] = useState(0);
+  const lastRef = useRef(0);
+  const poke = () => {
+    const now = Date.now();
+    if (now - lastRef.current < 600) return;
+    lastRef.current = now;
+    setSwing((n) => n + 1);
+  };
+  return (
+    <span className={cn('relative', className)} onPointerEnter={poke} onPointerDown={poke}>
+      {children}
+      {BAUBLES.map((b, i) => (
+        <Bauble key={`${i}-${swing}`} b={b} index={i} swing={swing > 0} />
+      ))}
     </span>
   );
 }
@@ -146,9 +158,6 @@ function NewYearRing({ children }: { children: React.ReactNode }) {
         className={cn('ny-ring', burst > 0 && 'ny-ring-burst')}
       />
       <span aria-hidden="true" className="ny-ring-glow" />
-      {BAUBLES.map((b, i) => (
-        <Bauble key={`${i}-${burst}`} b={b} index={i} swing={burst > 0} />
-      ))}
       {sparks.map((f) => (
         <i
           key={f.id}
@@ -251,14 +260,14 @@ export function Logo({
 
       {withName && (
         <span className={cn('flex-col justify-center gap-1', s.nameWrap)}>
-          <span
+          <WordWithBaubles
             className={cn(
               'whitespace-nowrap font-semibold leading-none tracking-tight text-white',
               s.text,
             )}
           >
             EnRent<span className="text-accent">Auto</span>
-          </span>
+          </WordWithBaubles>
           {/* Подпись под названием: «RENT A CAR». Меняется в админке,
               раздел «Тексты сайта» → ключ nav.tagline, для каждого языка свой. */}
           <span

@@ -377,9 +377,8 @@ html[data-newyear] .ny-bauble {
 /* Шарики на нитках: подвешены к верхней кромке, качаются как маятники. */
 .ny-bauble {
   position: absolute;
-  top: -3px;
+  top: -0.8em;
   z-index: 10;
-  margin-left: -0.5em;
   transform-origin: 50% 0;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
   animation: ny-bsway 3.6s ease-in-out var(--bd, 0s) infinite;
