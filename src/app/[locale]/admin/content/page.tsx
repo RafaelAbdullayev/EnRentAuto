@@ -5,7 +5,8 @@ import { loadDefaults, loadOverrides } from '@/lib/siteText';
 import { ContentEditor, type LocaleContent } from '@/components/admin/ContentEditor';
 import { BrandImageUploader } from '@/components/admin/BrandImageUploader';
 import { findBrandImage } from '@/lib/brand';
-import { getHeroSettings, getLogoScale, getMusicSettings } from '@/lib/settings';
+import { getHeroSettings, getLogoScale, getMusicSettings, getNewYearMode } from '@/lib/settings';
+import { NewYearSwitch } from '@/components/admin/NewYearSwitch';
 import { MusicUploader } from '@/components/admin/MusicUploader';
 import { getMusicTracks, MAX_TRACKS } from '@/lib/music';
 
@@ -24,7 +25,7 @@ export default async function AdminContentPage() {
     }),
   );
   const content = Object.fromEntries(entries);
-  const [logo, hero, heroSettings, carsWithPhoto, logoScale, musicTracks, music] =
+  const [logo, hero, heroSettings, carsWithPhoto, logoScale, musicTracks, music, newYearMode] =
     await Promise.all([
       findBrandImage('logo'),
       findBrandImage('hero'),
@@ -33,6 +34,7 @@ export default async function AdminContentPage() {
       getLogoScale(),
       getMusicTracks(),
       getMusicSettings(),
+      getNewYearMode(),
     ]);
 
   const totalEdits = entries.reduce((sum, [, c]) => sum + Object.keys(c.overrides).length, 0);
@@ -79,6 +81,8 @@ export default async function AdminContentPage() {
           previewFit="cover"
         />
       </div>
+
+      <NewYearSwitch mode={newYearMode} />
 
       <MusicUploader
         tracks={musicTracks}

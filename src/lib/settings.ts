@@ -92,6 +92,33 @@ export async function saveLogoScale(value: number): Promise<number> {
   return scale;
 }
 
+// ─── Новогоднее оформление ────────────────────────────────────────────────
+
+import { parseNewYearMode, type NewYearMode } from '@/lib/newYear';
+
+/** Без кэша — по той же причине, что и настройки музыки. */
+export async function getNewYearMode(): Promise<NewYearMode> {
+  try {
+    const row = await prisma.settings.findUnique({
+      where: { id: 'singleton' },
+      select: { newYearMode: true },
+    });
+    return parseNewYearMode(row?.newYearMode);
+  } catch (error) {
+    console.error('[settings] не удалось прочитать режим новогоднего оформления:', error);
+    return 'auto';
+  }
+}
+
+export async function saveNewYearMode(mode: NewYearMode): Promise<NewYearMode> {
+  await prisma.settings.upsert({
+    where: { id: 'singleton' },
+    update: { newYearMode: mode },
+    create: { id: 'singleton', newYearMode: mode },
+  });
+  return mode;
+}
+
 // ─── Фоновая музыка ────────────────────────────────────────────────────────
 
 export {

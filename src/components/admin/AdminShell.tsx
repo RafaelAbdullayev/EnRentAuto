@@ -7,13 +7,14 @@ import { signOut } from 'next-auth/react';
 import { cn } from '@/lib/format';
 import { Logo } from '@/components/Logo';
 
-const NAV = [
+const NAV: { href: string; label: string; icon: string; exact?: boolean; adminOnly?: boolean }[] = [
   { href: '/admin', label: 'Дашборд', icon: '◈', exact: true },
   { href: '/admin/cars', label: 'Автопарк', icon: '⬢' },
   { href: '/admin/bookings', label: 'Заказы', icon: '▤' },
   { href: '/admin/content', label: 'Оформление и тексты', icon: '✎' },
   { href: '/admin/online', label: 'Онлайн', icon: '◉' },
   { href: '/admin/developer', label: 'Разработчик', icon: '✦' },
+  { href: '/admin/users', label: 'Пользователи', icon: '☰', adminOnly: true },
   { href: '/admin/profile', label: 'Профиль', icon: '◍' },
   { href: '/admin/about', label: 'О программе', icon: 'ⓘ' },
 ];
@@ -47,7 +48,7 @@ export function AdminShell({
       </Link>
 
       <nav className="flex-1 space-y-1 px-3 py-2">
-        {NAV.map((item) => (
+        {NAV.filter((item) => !item.adminOnly || user.role === 'ADMIN').map((item) => (
           <Link
             key={item.href}
             href={item.href}

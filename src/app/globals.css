@@ -291,3 +291,28 @@
     animation: none;
   }
 }
+
+/* ─── Новогоднее оформление (включается атрибутом data-newyear на <html>) ── */
+.ny-hat {
+  display: none;
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+html[data-newyear] .ny-hat {
+  display: block;
+}
+.ny-bulb {
+  display: block;
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 55% 55%;
+  box-shadow: 0 0 8px 1px currentColor;
+  animation: ny-blink 2.4s ease-in-out infinite;
+}
+@keyframes ny-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-bulb { animation: none; }
+}

@@ -22,6 +22,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session?.user) redirect('/login?from=/admin');
   if (!isStaff(session.user.role)) redirect('/login?from=/admin&error=forbidden');
 
+  // Токен живёт часы, а заблокировать сотрудника нужно немедленно.
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { isActive: true, role: true },
+  });
+  if (!account?.isActive || !isStaff(account.role)) redirect('/login?from=/admin&error=forbidden');
+
   const [newBookings, onlineNow] = await Promise.all([
     prisma.booking.count({ where: { isTest: false, status: 'NEW' } }),
     prisma.visitorSession.count({
@@ -31,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <SessionProvider session={session}>
-      <AdminShell user={session.user} newBookings={newBookings} onlineNow={onlineNow}>
+      <AdminShell user={{ ...session.user, role: account.role }} newBookings={newBookings} onlineNow={onlineNow}>
         {children}
       </AdminShell>
     </SessionProvider>

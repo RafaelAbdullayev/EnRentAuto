@@ -6,7 +6,8 @@ import '../globals.css';
 import { PresenceTracker } from '@/components/PresenceTracker';
 import { BackgroundMusicMount } from '@/components/BackgroundMusicMount';
 import { routing, isRtl } from '@/i18n/routing';
-import { getLogoScale } from '@/lib/settings';
+import { getLogoScale, getNewYearMode } from '@/lib/settings';
+import { NewYearDecor } from '@/components/NewYearDecor';
 import { JsonLd } from '@/components/JsonLd';
 import { OG_LOCALE, SITE_URL, localePath, pageAlternates } from '@/lib/seo';
 
@@ -66,7 +67,7 @@ export default async function LocaleLayout({
 
   // Размер логотипа из админки. Значение кэшируется, поэтому страницы
   // остаются статическими; кэш сбрасывается при сохранении нового размера.
-  const logoScale = await getLogoScale();
+  const [logoScale, newYearMode] = await Promise.all([getLogoScale(), getNewYearMode()]);
   const f = await getTranslations({ locale, namespace: 'footer' });
   const m = await getTranslations({ locale, namespace: 'meta' });
 
@@ -88,6 +89,8 @@ export default async function LocaleLayout({
             умирал вместе со страницей, и мелодия начиналась заново.
           */}
           <BackgroundMusicMount />
+          {/* Временное новогоднее оформление: режим из админки. */}
+          <NewYearDecor mode={newYearMode} />
           {/* Карточка компании для поисковиков: имя, адрес, телефон, график. */}
           <JsonLd
             data={{

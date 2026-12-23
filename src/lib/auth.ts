@@ -56,9 +56,25 @@ export { isStaff };
 /**
  * Требует сотрудника. Возвращает сессию либо null.
  * Использовать в API-роутах; страницы защищены в middleware.
+ *
+ * Роль и активность берём из БД, а не из токена: токен живёт до 12 часов,
+ * и заблокированный или разжалованный сотрудник иначе сохранял бы доступ.
  */
 export async function requireStaff() {
   const session = await auth();
   if (!session?.user || !isStaff(session.user.role)) return null;
-  return session;
+
+  const row = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { isActive: true, role: true },
+  });
+  if (!row?.isActive || !isStaff(row.role)) return null;
+
+  return { ...session, user: { ...session.user, role: row.role } };
+}
+
+/** Только администратор: управление пользователями и подобные операции. */
+export async function requireAdmin() {
+  const session = await requireStaff();
+  return session && session.user.role === 'ADMIN' ? session : null;
 }
