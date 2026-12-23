@@ -39,8 +39,7 @@ export function NewYearSwitch({ mode: initial }: { mode: NewYearMode }) {
     <section className="surface p-6">
       <h2 className="text-base font-semibold text-white">🎄 Новогоднее оформление</h2>
       <p className="mt-1 max-w-2xl text-sm text-zinc-500">
-        Шапка Деда Мороза на логотипе, гирлянда над шапкой сайта и лёгкий снегопад. На телефонах
-        снега меньше, а тем, кто отключил анимацию в системе, он не показывается совсем.
+        Шапка Деда Мороза на логотипе в шапке сайта.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         {OPTIONS.map((o) => (
