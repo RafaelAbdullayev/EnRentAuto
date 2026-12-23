@@ -301,13 +301,15 @@
 }
 .ny-ring,
 .ny-ring-glow,
-.ny-spark {
+.ny-spark,
+.ny-bauble {
   display: none;
   pointer-events: none;
 }
 html[data-newyear] .ny-ring,
 html[data-newyear] .ny-ring-glow,
-html[data-newyear] .ny-spark {
+html[data-newyear] .ny-spark,
+html[data-newyear] .ny-bauble {
   display: block;
 }
 /* Тонкий светящийся ободок: бегущий золотой огонёк + слабая основа. */
@@ -372,6 +374,33 @@ html[data-newyear] .ny-spark {
   15% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.3); }
 }
+/* Шарики на нитках: подвешены к верхней кромке, качаются как маятники. */
+.ny-bauble {
+  position: absolute;
+  top: -3px;
+  z-index: 10;
+  margin-left: -0.5em;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+  animation: ny-bsway 3.6s ease-in-out var(--bd, 0s) infinite;
+}
+@keyframes ny-bsway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+/* От касания: размашистое затухающее качание. */
+.ny-bauble-swing {
+  animation: ny-bswing 1.6s ease-out calc(var(--bd, 0s) * -0.1) 1, ny-bsway 3.6s ease-in-out 1.6s infinite;
+}
+@keyframes ny-bswing {
+  0% { transform: rotate(0); }
+  12% { transform: rotate(-26deg); }
+  28% { transform: rotate(20deg); }
+  44% { transform: rotate(-14deg); }
+  60% { transform: rotate(9deg); }
+  78% { transform: rotate(-5deg); }
+  100% { transform: rotate(-4deg); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .ny-ring, .ny-ring-glow, .ny-ring-burst, .ny-spark { animation: none; }
+  .ny-ring, .ny-ring-glow, .ny-ring-burst, .ny-spark, .ny-bauble { animation: none; }
 }

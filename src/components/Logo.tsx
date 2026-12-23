@@ -41,6 +41,58 @@ const SIZES = {
 } as const;
 
 /**
+ * Ёлочные шарики на верхней кромке логотипа: [позиция %, размер от высоты
+ * знака, цвет, пауза анимации]. Висят на нитках, качаются в покое и сильнее
+ * от касания.
+ */
+const BAUBLES: { x: number; size: number; color: string; light: string; delay: number }[] = [
+  { x: 7, size: 0.26, color: '#c4161c', light: '#ff6b6b', delay: 0 },
+  { x: 21, size: 0.18, color: '#b8902f', light: '#ffe28a', delay: -1.3 },
+  { x: 79, size: 0.19, color: '#1f6fc4', light: '#7cc4ff', delay: -2.1 },
+  { x: 93, size: 0.27, color: '#c4161c', light: '#ff6b6b', delay: -0.7 },
+];
+
+function Bauble({
+  b,
+  index,
+  swing,
+}: {
+  b: (typeof BAUBLES)[number];
+  index: number;
+  swing: boolean;
+}) {
+  const gid = `bb${index}`;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('ny-bauble', swing && 'ny-bauble-swing')}
+      style={
+        {
+          left: `${b.x}%`,
+          width: `calc(var(--logo-h) * var(--logo-scale, 1) * ${b.size})`,
+          '--bd': `${b.delay}s`,
+        } as React.CSSProperties
+      }
+    >
+      <svg viewBox="0 0 24 46" className="block w-full">
+        <defs>
+          <radialGradient id={gid} cx="35%" cy="30%" r="80%">
+            <stop offset="0" stopColor={b.light} />
+            <stop offset="0.45" stopColor={b.color} />
+            <stop offset="1" stopColor="#000" stopOpacity="0.55" />
+          </radialGradient>
+        </defs>
+        <line x1="12" y1="0" x2="12" y2="12" stroke="#d9d9d9" strokeWidth="0.9" />
+        <rect x="8.6" y="11" width="6.8" height="4.6" rx="1.2" fill="#d4af37" />
+        <circle cx="12" cy="30" r="12" fill={`url(#${gid})`} />
+        <ellipse cx="7.6" cy="24" rx="2.4" ry="4" transform="rotate(25 7.6 24)" fill="#fff" opacity="0.55" />
+        <circle cx="16.5" cy="36" r="1.1" fill="#fff" opacity="0.35" />
+      </svg>
+    </span>
+  );
+}
+
+/**
  * Светящееся LED-кольцо вокруг знака. Рисуется всегда, но скрыто; показывает
  * его атрибут `data-newyear` на <html> (см. NewYearDecor и globals.css).
  *
@@ -94,6 +146,9 @@ function NewYearRing({ children }: { children: React.ReactNode }) {
         className={cn('ny-ring', burst > 0 && 'ny-ring-burst')}
       />
       <span aria-hidden="true" className="ny-ring-glow" />
+      {BAUBLES.map((b, i) => (
+        <Bauble key={`${i}-${burst}`} b={b} index={i} swing={burst > 0} />
+      ))}
       {sparks.map((f) => (
         <i
           key={f.id}
