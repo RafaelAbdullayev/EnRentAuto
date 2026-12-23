@@ -48,18 +48,25 @@ function SantaHat() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 64 56"
+      viewBox="0 0 80 60"
       className="ny-hat pointer-events-none absolute z-10"
       style={{
-        width: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.62)',
-        left: 'calc(var(--logo-h) * var(--logo-scale, 1) * -0.14)',
-        top: 'calc(var(--logo-h) * var(--logo-scale, 1) * -0.2)',
+        width: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.78)',
+        left: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.1)',
+        top: 'calc(var(--logo-h) * var(--logo-scale, 1) * -0.33)',
       }}
     >
-      <path d="M8 46 C 10 20, 30 4, 54 10 C 46 14, 44 24, 46 46 Z" fill="#d62828" />
-      <path d="M8 46 C 10 20, 30 4, 54 10" fill="none" stroke="#a31818" strokeWidth="2" />
-      <rect x="4" y="42" width="48" height="12" rx="6" fill="#fff" />
-      <circle cx="54" cy="10" r="6.5" fill="#fff" />
+      {/* колпак: основание по меловой кромке, кончик падает вправо */}
+      <path
+        d="M10 46 C 12 26 26 11 44 9 C 56 8 66 13 70 24 C 72 30 72 38 72 46 Z"
+        fill="#d62828"
+      />
+      <path d="M10 46 C 12 26 26 11 44 9" fill="none" stroke="#b51d1d" strokeWidth="2" />
+      {/* помпон */}
+      <circle cx="70" cy="22" r="7" fill="#fff" />
+      {/* меховая кромка */}
+      <rect x="4" y="42" width="72" height="14" rx="7" fill="#fff" />
+      <rect x="4" y="42" width="72" height="14" rx="7" fill="none" stroke="#e4e4e4" strokeWidth="1" />
     </svg>
   );
 }
