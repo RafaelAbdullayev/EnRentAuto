@@ -320,5 +320,10 @@
     "off": "Musiqini söndür",
     "volume": "Səs",
     "next": "Növbəti melodiya"
+  },
+  "newYear": {
+    "countdown": "Yeni ilə {days} gün qalıb",
+    "greeting": "Yeni iliniz mübarək!",
+    "cta": "Bayram üçün avtomobil sifariş edin →"
   }
 }

@@ -320,5 +320,10 @@
     "off": "Turn music off",
     "volume": "Volume",
     "next": "Next track"
+  },
+  "newYear": {
+    "countdown": "{days, plural, one {# day} other {# days}} until New Year",
+    "greeting": "Happy New Year!",
+    "cta": "Book a car for the holidays →"
   }
 }

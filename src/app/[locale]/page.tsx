@@ -9,7 +9,8 @@ import { cn, formatNumber } from '@/lib/format';
 import { brandUrl, isVideoMime } from '@/lib/brand.client';
 import { isVideoUrl } from '@/lib/media';
 import { findBrandImage } from '@/lib/brand';
-import { getHeroSettings } from '@/lib/settings';
+import { getHeroSettings, getNewYearMode } from '@/lib/settings';
+import { NewYearPill } from '@/components/NewYearPill';
 import { HeroSlideshow, type HeroSlide } from '@/components/HeroSlideshow';
 import { HeroVideo } from '@/components/HeroVideo';
 
@@ -20,7 +21,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   setRequestLocale(locale);
   const t = await getTranslations('home');
 
-  const [cars, carCount, completedCount, hero, heroSettings] = await Promise.all([
+  const [cars, carCount, completedCount, hero, heroSettings, newYearMode] = await Promise.all([
     prisma.car.findMany({
       where: { isArchived: false, status: 'AVAILABLE' },
       include: { images: { orderBy: { position: 'asc' }, take: 6 } },
@@ -34,6 +35,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     findBrandImage('hero'),
     // Что показывать фоном и как его вписывать.
     getHeroSettings(),
+    getNewYearMode(),
   ]);
 
   // Слайдшоу собираем из тех же автомобилей, что и каталог ниже: у них уже
@@ -106,6 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="pointer-events-none absolute left-1/2 top-0 h-px w-[80%] -translate-x-1/2 bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
 
           <div className="container-page relative w-full">
+            <NewYearPill mode={newYearMode} />
             <p className="eyebrow animate-fade-up">{t('eyebrow')}</p>
             <h1 className="mt-4 max-w-3xl animate-fade-up text-[28px] font-semibold leading-[1.12] tracking-tight text-white sm:mt-5 sm:text-6xl sm:leading-[1.08] lg:text-7xl">
               {t('title1')}

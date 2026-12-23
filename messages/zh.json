@@ -320,5 +320,10 @@
     "off": "关闭音乐",
     "volume": "音量",
     "next": "下一首"
+  },
+  "newYear": {
+    "countdown": "距离新年还有 {days} 天",
+    "greeting": "新年快乐！",
+    "cta": "节日用车，立即预订 →"
   }
 }

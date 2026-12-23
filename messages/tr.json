@@ -320,5 +320,10 @@
     "off": "Müziği kapat",
     "volume": "Ses",
     "next": "Sonraki parça"
+  },
+  "newYear": {
+    "countdown": "Yeni yıla {days} gün kaldı",
+    "greeting": "Mutlu yıllar!",
+    "cta": "Tatil için araç kiralayın →"
   }
 }

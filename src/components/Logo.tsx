@@ -41,81 +41,72 @@ const SIZES = {
 } as const;
 
 /**
- * Шапка Деда Мороза на знаке. Рисуется всегда, но скрыта; показывает её
- * атрибут `data-newyear` на <html> (см. NewYearDecor и globals.css).
+ * Светящееся LED-кольцо вокруг знака. Рисуется всегда, но скрыто; показывает
+ * его атрибут `data-newyear` на <html> (см. NewYearDecor и globals.css).
  *
- * Живая: в покое слегка качается, помпон болтается. Если к ней прикоснуться
- * (наведение, касание, клик), колпак трясётся и с него сыплется снег.
- * Нажатие на шапку не уводит по ссылке логотипа: это игрушка, а не кнопка.
+ * В покое по кольцу медленно бежит тёплый огонёк, оно «дышит». От наведения
+ * или касания огонёк разгоняется, кольцо вспыхивает, и от него разлетаются
+ * искры. Ссылка логотипа при этом работает как обычно.
  */
-function SantaHat() {
-  const [shake, setShake] = useState(0);
-  const [flakes, setFlakes] = useState<{ id: number; x: number; dx: number; dur: number; r: number }[]>([]);
+function NewYearRing({ children }: { children: React.ReactNode }) {
+  const [burst, setBurst] = useState(0);
+  const [sparks, setSparks] = useState<
+    { id: number; x: number; y: number; dx: number; dy: number; dur: number; r: number }[]
+  >([]);
   const lastRef = useRef(0);
   const idRef = useRef(0);
 
   const poke = () => {
     const now = Date.now();
-    if (now - lastRef.current < 450) return;
+    if (now - lastRef.current < 500) return;
     lastRef.current = now;
-    setShake((n) => n + 1);
+    setBurst((n) => n + 1);
 
-    const fresh = Array.from({ length: 9 }, () => ({
-      id: ++idRef.current,
-      x: 8 + Math.random() * 84, // % ширины шапки
-      dx: Math.round((Math.random() - 0.5) * 22),
-      dur: 0.9 + Math.random() * 0.7,
-      r: 1.5 + Math.random() * 1.8,
-    }));
-    setFlakes((f) => [...f, ...fresh]);
+    const fresh = Array.from({ length: 12 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      return {
+        id: ++idRef.current,
+        x: 50 + 50 * Math.cos(a), // старт на кромке, % размера знака
+        y: 50 + 50 * Math.sin(a),
+        dx: Math.round(Math.cos(a) * (14 + Math.random() * 14)),
+        dy: Math.round(Math.sin(a) * (14 + Math.random() * 14)),
+        dur: 0.6 + Math.random() * 0.6,
+        r: 1.2 + Math.random() * 1.6,
+      };
+    });
+    setSparks((f) => [...f, ...fresh]);
     window.setTimeout(() => {
       const ids = new Set(fresh.map((x) => x.id));
-      setFlakes((f) => f.filter((x) => !ids.has(x.id)));
-    }, 1800);
+      setSparks((f) => f.filter((x) => !ids.has(x.id)));
+    }, 1400);
   };
 
   return (
     <span
-      key={shake}
-      aria-hidden="true"
+      className="relative inline-flex shrink-0"
       onPointerEnter={poke}
       onPointerDown={poke}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-      className={cn('ny-hat absolute z-10', shake > 0 && 'ny-hat-shake')}
-      style={{
-        width: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.78)',
-        left: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.1)',
-        top: 'calc(var(--logo-h) * var(--logo-scale, 1) * -0.33)',
-      }}
     >
-      <svg viewBox="0 0 80 60" className="ny-hat-sway block w-full">
-        {/* колпак: основание по меховой кромке, кончик падает вправо */}
-        <path
-          d="M10 46 C 12 26 26 11 44 9 C 56 8 66 13 70 24 C 72 30 72 38 72 46 Z"
-          fill="#d62828"
-        />
-        <path d="M10 46 C 12 26 26 11 44 9" fill="none" stroke="#b51d1d" strokeWidth="2" />
-        {/* помпон болтается на кончике */}
-        <g className="ny-pom">
-          <circle cx="70" cy="22" r="7" fill="#fff" />
-        </g>
-        {/* меховая кромка */}
-        <rect x="4" y="42" width="72" height="14" rx="7" fill="#fff" />
-        <rect x="4" y="42" width="72" height="14" rx="7" fill="none" stroke="#e4e4e4" strokeWidth="1" />
-      </svg>
-      {flakes.map((f) => (
+      {children}
+      <span
+        key={burst}
+        aria-hidden="true"
+        className={cn('ny-ring', burst > 0 && 'ny-ring-burst')}
+      />
+      <span aria-hidden="true" className="ny-ring-glow" />
+      {sparks.map((f) => (
         <i
           key={f.id}
-          className="ny-flake"
+          aria-hidden="true"
+          className="ny-spark"
           style={
             {
               left: `${f.x}%`,
+              top: `${f.y}%`,
               width: f.r * 2,
               height: f.r * 2,
               '--dx': `${f.dx}px`,
+              '--dy': `${f.dy}px`,
               animationDuration: `${f.dur}s`,
             } as React.CSSProperties
           }
@@ -174,7 +165,7 @@ export function Logo({
 
   return (
     <span className={cn('relative flex items-center gap-2.5 sm:gap-3.5', s.box, className)}>
-      {size !== 'sm' && <SantaHat />}
+      <NewYearRing>
       {failed ? (
         <span
           style={SCALED_MARK}
@@ -201,6 +192,7 @@ export function Logo({
           )}
         />
       )}
+      </NewYearRing>
 
       {withName && (
         <span className={cn('flex-col justify-center gap-1', s.nameWrap)}>
