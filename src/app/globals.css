@@ -381,15 +381,37 @@ html[data-newyear] .ny-bauble {
   z-index: 10;
   transform-origin: 50% 0;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
-  animation: ny-bsway 3.6s ease-in-out var(--bd, 0s) infinite;
+  animation: ny-bidle 6s ease-in-out var(--bd, 0s) infinite;
 }
-@keyframes ny-bsway {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4deg); }
+/* Покой: плавное качание, а раз в несколько секунд шарики «звенят». */
+@keyframes ny-bidle {
+  0% { transform: rotate(-6deg); }
+  15% { transform: rotate(7deg); }
+  30% { transform: rotate(-7deg); }
+  45% { transform: rotate(6deg); }
+  55% { transform: rotate(-4deg); }
+  62% { transform: rotate(19deg); }
+  68% { transform: rotate(-17deg); }
+  74% { transform: rotate(12deg); }
+  80% { transform: rotate(-8deg); }
+  86% { transform: rotate(5deg); }
+  93% { transform: rotate(-3deg); }
+  100% { transform: rotate(-6deg); }
+}
+/* Блик на стекле мигает у каждого шарика в своё время. */
+.ny-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ny-glint 2.6s ease-in-out var(--bd, 0s) infinite;
+}
+@keyframes ny-glint {
+  0%, 55%, 100% { opacity: 0; transform: scale(0.3) rotate(0); }
+  70% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  85% { opacity: 0.2; transform: scale(0.6) rotate(40deg); }
 }
 /* От касания: размашистое затухающее качание. */
 .ny-bauble-swing {
-  animation: ny-bswing 1.6s ease-out calc(var(--bd, 0s) * -0.1) 1, ny-bsway 3.6s ease-in-out 1.6s infinite;
+  animation: ny-bswing 1.6s ease-out calc(var(--bd, 0s) * -0.1) 1, ny-bidle 6s ease-in-out 1.6s infinite;
 }
 @keyframes ny-bswing {
   0% { transform: rotate(0); }
@@ -401,5 +423,5 @@ html[data-newyear] .ny-bauble {
   100% { transform: rotate(-4deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ny-ring, .ny-ring-glow, .ny-ring-burst, .ny-spark, .ny-bauble { animation: none; }
+  .ny-ring, .ny-ring-glow, .ny-ring-burst, .ny-spark, .ny-bauble, .ny-glint { animation: none; }
 }

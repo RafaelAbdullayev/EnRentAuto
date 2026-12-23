@@ -79,6 +79,12 @@ function Bauble({ b, index, swing }: { b: (typeof BAUBLES)[number]; index: numbe
         <circle cx="12" cy="30" r="12" fill={`url(#${gid})`} />
         <ellipse cx="7.6" cy="24" rx="2.4" ry="4" transform="rotate(25 7.6 24)" fill="#fff" opacity="0.55" />
         <circle cx="16.5" cy="36" r="1.1" fill="#fff" opacity="0.35" />
+        {/* мерцающий блик-звёздочка */}
+        <path
+          className="ny-glint"
+          d="M16 22 L17 25 L20 26 L17 27 L16 30 L15 27 L12 26 L15 25 Z"
+          fill="#fff"
+        />
       </svg>
     </span>
   );
