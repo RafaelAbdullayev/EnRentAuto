@@ -298,7 +298,61 @@
   transform: rotate(-6deg);
   transform-origin: 50% 90%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+  cursor: grab;
+  touch-action: manipulation;
 }
 html[data-newyear] .ny-hat {
   display: block;
+}
+/* Лёгкое покачивание в покое. */
+.ny-hat-sway {
+  transform-origin: 50% 90%;
+  animation: ny-sway 4.5s ease-in-out infinite;
+}
+@keyframes ny-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.8deg); }
+}
+/* Помпон болтается чуть позже колпака. */
+.ny-pom {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ny-pom 2.6s ease-in-out infinite;
+}
+@keyframes ny-pom {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(1.6px, 1.2px) rotate(14deg); }
+}
+/* Тряска при прикосновении: затухающие рывки. */
+.ny-hat-shake {
+  animation: ny-shake 0.75s ease-out;
+}
+@keyframes ny-shake {
+  0% { transform: rotate(-6deg); }
+  15% { transform: rotate(-20deg) translateY(1px); }
+  32% { transform: rotate(9deg); }
+  48% { transform: rotate(-15deg); }
+  64% { transform: rotate(5deg); }
+  80% { transform: rotate(-9deg); }
+  100% { transform: rotate(-6deg); }
+}
+/* Снежинки, осыпающиеся с шапки. */
+.ny-flake {
+  position: absolute;
+  top: 25%;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation-name: ny-flake;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+@keyframes ny-flake {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), 46px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-hat-sway, .ny-pom, .ny-hat-shake, .ny-flake { animation: none; }
 }

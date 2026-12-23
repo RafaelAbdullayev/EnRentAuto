@@ -43,31 +43,85 @@ const SIZES = {
 /**
  * Шапка Деда Мороза на знаке. Рисуется всегда, но скрыта; показывает её
  * атрибут `data-newyear` на <html> (см. NewYearDecor и globals.css).
+ *
+ * Живая: в покое слегка качается, помпон болтается. Если к ней прикоснуться
+ * (наведение, касание, клик), колпак трясётся и с него сыплется снег.
+ * Нажатие на шапку не уводит по ссылке логотипа: это игрушка, а не кнопка.
  */
 function SantaHat() {
+  const [shake, setShake] = useState(0);
+  const [flakes, setFlakes] = useState<{ id: number; x: number; dx: number; dur: number; r: number }[]>([]);
+  const lastRef = useRef(0);
+  const idRef = useRef(0);
+
+  const poke = () => {
+    const now = Date.now();
+    if (now - lastRef.current < 450) return;
+    lastRef.current = now;
+    setShake((n) => n + 1);
+
+    const fresh = Array.from({ length: 9 }, () => ({
+      id: ++idRef.current,
+      x: 8 + Math.random() * 84, // % ширины шапки
+      dx: Math.round((Math.random() - 0.5) * 22),
+      dur: 0.9 + Math.random() * 0.7,
+      r: 1.5 + Math.random() * 1.8,
+    }));
+    setFlakes((f) => [...f, ...fresh]);
+    window.setTimeout(() => {
+      const ids = new Set(fresh.map((x) => x.id));
+      setFlakes((f) => f.filter((x) => !ids.has(x.id)));
+    }, 1800);
+  };
+
   return (
-    <svg
+    <span
+      key={shake}
       aria-hidden="true"
-      viewBox="0 0 80 60"
-      className="ny-hat pointer-events-none absolute z-10"
+      onPointerEnter={poke}
+      onPointerDown={poke}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      className={cn('ny-hat absolute z-10', shake > 0 && 'ny-hat-shake')}
       style={{
         width: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.78)',
         left: 'calc(var(--logo-h) * var(--logo-scale, 1) * 0.1)',
         top: 'calc(var(--logo-h) * var(--logo-scale, 1) * -0.33)',
       }}
     >
-      {/* колпак: основание по меловой кромке, кончик падает вправо */}
-      <path
-        d="M10 46 C 12 26 26 11 44 9 C 56 8 66 13 70 24 C 72 30 72 38 72 46 Z"
-        fill="#d62828"
-      />
-      <path d="M10 46 C 12 26 26 11 44 9" fill="none" stroke="#b51d1d" strokeWidth="2" />
-      {/* помпон */}
-      <circle cx="70" cy="22" r="7" fill="#fff" />
-      {/* меховая кромка */}
-      <rect x="4" y="42" width="72" height="14" rx="7" fill="#fff" />
-      <rect x="4" y="42" width="72" height="14" rx="7" fill="none" stroke="#e4e4e4" strokeWidth="1" />
-    </svg>
+      <svg viewBox="0 0 80 60" className="ny-hat-sway block w-full">
+        {/* колпак: основание по меховой кромке, кончик падает вправо */}
+        <path
+          d="M10 46 C 12 26 26 11 44 9 C 56 8 66 13 70 24 C 72 30 72 38 72 46 Z"
+          fill="#d62828"
+        />
+        <path d="M10 46 C 12 26 26 11 44 9" fill="none" stroke="#b51d1d" strokeWidth="2" />
+        {/* помпон болтается на кончике */}
+        <g className="ny-pom">
+          <circle cx="70" cy="22" r="7" fill="#fff" />
+        </g>
+        {/* меховая кромка */}
+        <rect x="4" y="42" width="72" height="14" rx="7" fill="#fff" />
+        <rect x="4" y="42" width="72" height="14" rx="7" fill="none" stroke="#e4e4e4" strokeWidth="1" />
+      </svg>
+      {flakes.map((f) => (
+        <i
+          key={f.id}
+          className="ny-flake"
+          style={
+            {
+              left: `${f.x}%`,
+              width: f.r * 2,
+              height: f.r * 2,
+              '--dx': `${f.dx}px`,
+              animationDuration: `${f.dur}s`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </span>
   );
 }
 
