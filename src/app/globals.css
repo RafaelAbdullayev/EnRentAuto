@@ -426,3 +426,17 @@ html[data-newyear] .ny-bauble {
   .ny-ring, .ny-ring-glow, .ny-ring-burst, .ny-spark, .ny-bauble, .ny-glint { animation: none; }
 }
 
+
+/* Снегопад на фоне (см. components/Snowfall.tsx). */
+.ny-snow {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+}
+html[data-newyear] .ny-snow {
+  display: block;
+}

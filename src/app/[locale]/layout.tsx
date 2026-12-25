@@ -8,6 +8,7 @@ import { BackgroundMusicMount } from '@/components/BackgroundMusicMount';
 import { routing, isRtl } from '@/i18n/routing';
 import { getLogoScale, getNewYearMode } from '@/lib/settings';
 import { NewYearDecor } from '@/components/NewYearDecor';
+import { Snowfall } from '@/components/Snowfall';
 import { JsonLd } from '@/components/JsonLd';
 import { OG_LOCALE, SITE_URL, localePath, pageAlternates } from '@/lib/seo';
 
@@ -91,6 +92,7 @@ export default async function LocaleLayout({
           <BackgroundMusicMount />
           {/* Временное новогоднее оформление: режим из админки. */}
           <NewYearDecor mode={newYearMode} />
+          <Snowfall />
           {/* Карточка компании для поисковиков: имя, адрес, телефон, график. */}
           <JsonLd
             data={{
