@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/format';
 import { brandUrl } from '@/lib/brand.client';
+import { Tinsel } from '@/components/Tinsel';
 
 /**
  * Размеры логотипа. Первое значение — телефон, второе — экран пошире:
@@ -103,6 +104,7 @@ function WordWithBaubles({ children, className }: { children: React.ReactNode; c
   return (
     <span className={cn('relative', className)} onPointerEnter={poke} onPointerDown={poke}>
       {children}
+      <Tinsel variant="word" />
       {BAUBLES.map((b, i) => (
         <Bauble key={`${i}-${swing}`} b={b} index={i} swing={swing > 0} />
       ))}
@@ -278,11 +280,12 @@ export function Logo({
               раздел «Тексты сайта» → ключ nav.tagline, для каждого языка свой. */}
           <span
             className={cn(
-              'whitespace-nowrap font-medium uppercase leading-none text-accent/70',
+              'relative whitespace-nowrap font-medium uppercase leading-none text-accent/70',
               s.tag,
             )}
           >
             {t('tagline')}
+            <Tinsel variant="tag" />
           </span>
         </span>
       )}

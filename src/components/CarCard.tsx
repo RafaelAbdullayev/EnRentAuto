@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { effectivePricePerDay } from '@/lib/pricing';
 import { formatMoney } from '@/lib/format';
 import { CarCover } from '@/components/CarMedia';
+import { CardTinsel } from '@/components/CardTinsel';
 import type { BodyType, FuelType, Transmission } from '@prisma/client';
 
 export interface CarCardData {
@@ -95,6 +96,7 @@ export function CarCard({
           </div>
         </div>
       </Link>
+      <CardTinsel />
     </article>
   );
 }
