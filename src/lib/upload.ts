@@ -97,6 +97,45 @@ export const MAX_AUDIO_BYTES = Number(process.env.AUDIO_MAX_BYTES ?? 8 * 1024 * 
 export class UploadError extends Error {}
 
 /**
+ * Проверка содержимого по первым байтам («магическим числам»).
+ *
+ * Тип файла из формы (`file.type`) присылает браузер, то есть его можно
+ * подделать: отправить что угодно под видом image/jpeg. Здесь сверяем
+ * настоящее начало файла с заявленным форматом. Проверка намеренно
+ * мягкая — отсекает чужой формат, но не придирается к деталям кодека.
+ */
+function hasSignature(mime: string, b: Buffer): boolean {
+  const ascii = (from: number, to: number) => b.subarray(from, to).toString('latin1');
+  switch (mime) {
+    case 'image/jpeg':
+      return b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+    case 'image/png':
+      return ascii(1, 4) === 'PNG' && b[0] === 0x89;
+    case 'image/gif':
+      return ascii(0, 4) === 'GIF8';
+    case 'image/webp':
+      return ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP';
+    case 'image/avif':
+      return ascii(4, 8) === 'ftyp' && /avif|avis/.test(ascii(8, 16));
+    case 'video/mp4':
+    case 'audio/mp4':
+    case 'audio/x-m4a':
+      return ascii(4, 8) === 'ftyp';
+    case 'video/webm':
+      return b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+    case 'audio/mpeg':
+    case 'audio/mp3':
+      return ascii(0, 3) === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
+    case 'audio/ogg':
+      return ascii(0, 4) === 'OggS';
+    case 'audio/aac':
+      return (b[0] === 0xff && (b[1] & 0xf0) === 0xf0) || ascii(0, 4) === 'ADIF' || ascii(4, 8) === 'ftyp';
+    default:
+      return false;
+  }
+}
+
+/**
  * Сохраняет один файл и возвращает публичный путь вида /uploads/<имя>.
  * `allowVideo` включает приём коротких роликов (карточки автомобилей),
  * `allowAudio` — мелодий для плейлиста фоновой музыки.
@@ -144,10 +183,16 @@ export async function saveUploadedFile(
     );
   }
 
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!hasSignature(file.type, buffer.subarray(0, 32))) {
+    throw new UploadError(
+      `Файл «${file.name}» не похож на заявленный формат ${file.type}. Загрузите настоящее изображение, видео или аудио`,
+    );
+  }
+
   await mkdir(UPLOAD_DIR, { recursive: true });
 
   const name = `${Date.now()}-${randomBytes(8).toString('hex')}${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
   await writeFile(path.join(UPLOAD_DIR, name), buffer);
 
   return `${PUBLIC_PREFIX}/${name}`;

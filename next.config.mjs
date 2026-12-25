@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Не сообщаем «X-Powered-By: Next.js»: версия помогает подбирать эксплойты.
+  poweredByHeader: false,
   // Фото хранятся локально и отдаются роутом /uploads/[...path] — внешние домены не нужны.
   images: { remotePatterns: [] },
   experimental: {

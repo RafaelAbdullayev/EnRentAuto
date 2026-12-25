@@ -5,6 +5,9 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { authConfig, isStaff } from '@/lib/auth.config';
 import { normalizeLogin } from '@/lib/login';
+import { clientIp } from '@/lib/myBookings';
+import { isLoginBlocked, recordLoginFailure, recordLoginSuccess } from '@/lib/loginGuard';
+import { logAction } from '@/lib/audit';
 
 /**
  * Auth.js — полная конфигурация с провайдером, который ходит в БД.
@@ -20,6 +23,13 @@ const credentialsSchema = z.object({
   password: z.string().min(6).max(200),
 });
 
+/**
+ * Хеш случайной строки: сравниваем с ним, когда пользователя нет или вход
+ * закрыт. Время ответа тогда не отличается от случая «пароль неверный», и по
+ * задержке нельзя выяснить, существует ли такой логин.
+ */
+const DUMMY_HASH = '$2a$12$dca.DnUHg8m35hzTe7RgcOAEi7K0ZFY074KDKGz5of6t5axeYToR2';
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
@@ -29,16 +39,47 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         login: { label: 'E-mail или телефон', type: 'text' },
         password: { label: 'Пароль', type: 'password' },
       },
-      async authorize(raw) {
+      async authorize(raw, request) {
+        const ip = clientIp(request);
         const parsed = credentialsSchema.safeParse(raw);
-        if (!parsed.success) return null;
+        if (!parsed.success) {
+          recordLoginFailure(ip, '-');
+          return null;
+        }
 
         const login = normalizeLogin(parsed.data.login);
-        const user = await prisma.user.findUnique({ where: { email: login } });
-        if (!user || !user.isActive) return null;
 
-        const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
-        if (!ok) return null;
+        // Вход закрыт после серии промахов: пароль даже не проверяем, но
+        // время тратим то же, что и на обычную проверку.
+        if (isLoginBlocked(ip, login)) {
+          await bcrypt.compare(parsed.data.password, DUMMY_HASH);
+          return null;
+        }
+
+        const user = await prisma.user.findUnique({ where: { email: login } });
+        const ok = await bcrypt.compare(
+          parsed.data.password,
+          user?.passwordHash ?? DUMMY_HASH,
+        );
+
+        if (!user || !user.isActive || !ok) {
+          const lockedNow = recordLoginFailure(ip, login);
+          if (lockedNow) {
+            console.warn(`[auth] вход временно закрыт после серии неудачных попыток (ip=${ip})`);
+            // Одно событие на закрытие, а не по записи на каждую попытку:
+            // иначе перебор забил бы журнал.
+            await logAction({
+              userId: user?.id ?? null,
+              action: 'LOGIN_LOCKOUT',
+              entity: 'User',
+              entityId: user?.id ?? 'unknown',
+              meta: { ip },
+            });
+          }
+          return null;
+        }
+
+        recordLoginSuccess(ip, login);
 
         // Отметка о входе — видно в админке «последний вход».
         await prisma.user
