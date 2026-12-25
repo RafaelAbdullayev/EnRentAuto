@@ -63,7 +63,13 @@ echo "  Слушающие порты (кто смотрит наружу, а к
 ss -tlnH 2>/dev/null | awk '{print "        " $4}' | sort -u
 for port in 3000 5432 6379 3306 27017; do
   if ss -tlnH 2>/dev/null | awk '{print $4}' | grep -qE "^(0\.0\.0\.0|\*|\[::\]):$port$"; then
-    bad "порт $port открыт на все интерфейсы — закройте или привяжите к 127.0.0.1"
+    # Слушает на всех интерфейсах — смотрим, закрыт ли порт фаерволом снаружи.
+    if iptables -S 2>/dev/null | grep -qE -- "! -i lo .*--dport $port .*-j (DROP|REJECT)" \
+       || nft list ruleset 2>/dev/null | grep -qE "dport $port .*(drop|reject)"; then
+      ok "порт $port слушает на всех интерфейсах, но закрыт фаерволом для внешних подключений"
+    else
+      bad "порт $port открыт на все интерфейсы и фаервол его не закрывает — привяжите к 127.0.0.1 или закройте"
+    fi
   fi
 done
 
@@ -125,7 +131,21 @@ if command -v nginx >/dev/null 2>&1; then
   echo "$T" | grep -q "server_tokens off" && ok "версия nginx скрыта" || bad "server_tokens off не задан"
   echo "$T" | grep -q "limit_req_zone" && ok "ограничение частоты запросов (limit_req) настроено" || bad "limit_req не настроен"
   echo "$T" | grep -q "set_real_ip_from" && ok "реальный IP за Cloudflare настроен" || bad "set_real_ip_from не настроен — лимиты считают все запросы одним адресом"
-  echo "$T" | grep -qE "ssl_protocols.*TLSv1(\.1)?[ ;]" && bad "включены устаревшие TLS 1.0/1.1" || ok "устаревших TLS не обнаружено"
+  # Общий nginx.conf Ubuntu разрешает TLS 1.0/1.1 по умолчанию, а сайты
+  # переопределяют это своими настройками. Поэтому проверяем не текст
+  # конфигурации, а реальное рукопожатие с нашим доменом.
+  if command -v openssl >/dev/null 2>&1; then
+    for ver in tls1 tls1_1; do
+      OUT=$(echo | timeout 8 openssl s_client -connect 127.0.0.1:443 -servername "$DOMAIN" -"$ver" -cipher 'ALL:@SECLEVEL=0' 2>&1)
+      if echo "$OUT" | grep -qE "Cipher is [A-Za-z0-9_-]+$|New, TLSv1"; then
+        bad "$DOMAIN принимает устаревший протокол $ver"
+      elif echo "$OUT" | grep -qiE "no protocols available|unsupported protocol|alert protocol version|wrong version|handshake failure"; then
+        ok "$DOMAIN отклоняет $ver"
+      else
+        inf "$ver: проверить не удалось (клиент openssl может не поддерживать этот протокол)"
+      fi
+    done
+  fi
   echo "$T" | grep -q "client_max_body_size" && inf "client_max_body_size: $(echo "$T" | grep client_max_body_size | head -1 | xargs)" || inf "client_max_body_size не задан (по умолчанию 1 МБ — загрузка видео упрётся)"
 fi
 if command -v openssl >/dev/null 2>&1; then
